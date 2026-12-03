@@ -9,7 +9,7 @@
 | 文件 | 改动 |
 |---|---|
 | `src/XIVLauncher.Core/Program.cs` | macOS 默认值修正：`DxmtEnabled` 默认开（原默认关会导致走 DXVK/MoltenVK 老路径）；`ESyncEnabled` 默认关（与 MSync 同开会造成数秒级同步原语停顿，见下）。`ShowWindow`/`HideWindow` 改为标志位编组到主线程执行——AppKit 要求窗口操作必须在主线程，原先后台线程直调导致"游戏启动后窗口不隐藏、不响应关闭" |
-| `src/XIVLauncher.Core/Components/MainPage/MainPage.cs` | 接入超域旅行（DCTravel）本地 API 完整生命周期：登录成功后随机端口起 `DcTravelListener`（明文 JSON、绑 127.0.0.1）、经 `XL.DcTraveler=<port>` 游戏参数通知插件、游戏退出后停止；供 DCTravelerX 插件使用 |
+| `src/XIVLauncher.Core/Components/MainPage/MainPage.cs` | 移除超域旅行的本地监听和插件启动参数。登录页的大区选择用于查询补丁及连接该区的游戏 Lobby |
 | `src/XIVLauncher.Common.Unix/Compatibility/CompatibilityTools.cs` | macOS managed Wine 改为版本化 `wine-11.0` 目录，从 R2 下载 Wine 11；旧 XOM 5.3.1 `wine/` 缓存不覆盖 |
 | `src/XIVLauncher.Common.Unix/Compatibility/Dxmt.cs` | DXMT 改为版本化 `dxmt-wine11-v0.72` 目录，从 R2 下载匹配 Wine 11 的 DXMT v0.72；旧 XOM 5.3.1 缓存不覆盖 |
 | `src/XIVLauncher.Core/Resources/libsdl2.dylib` | 仓库自带的 2022 年旧版 SDL2 → 官方 SDL2 2.32.10 universal（x86_64+arm64）。旧版在 macOS 26 上窗口事件投递异常 |
@@ -22,7 +22,6 @@
 | `Dalamud/DalamudUpdater.cs` | Dalamud 更新源从 OtterCorp aonyx API 换成 Soil 静态分发：`RELEASE` 版本号 → `{版本}/latest.7z` → `hashes.json` MD5 校验。删除 StgCode 校验、beta track 逻辑、运行时哈希端点（Soil 无对应物，退化为版本号+目录存在性判断） |
 | `Dalamud/DalamudLauncher.cs` | 删除 `SupportedGameVer` 游戏版本强校验（`ReCheckVersion` 只查更新器状态）、`CanRunDalamud` 的联网检查、`REMOTE_BASE` 常量 |
 | `Dalamud/AssetManager.cs` | Dalamud 资产（UIRes、字体等）换源到 Soil：`assets/RELEASE` + `assets/{版本}/assetCN.json` 清单 + `files/` 下载。注意清单内嵌版本号滞后，以 RELEASE 文本为准 |
-| `Game/DcTraveler.cs` | `MigrationConfirmOrder` 补 `[HttpRpc]` 特性；新增 `SetSdoArea` RPC。其余 DTO 与插件协议本就匹配 |
 
 ### 环境（非代码，首次部署已完成）
 

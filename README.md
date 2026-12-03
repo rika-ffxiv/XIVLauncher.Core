@@ -20,7 +20,7 @@ Wine 与 DXMT 的预构建包由启动器从项目的 R2 分发地址下载。�
 - 更新仓库内 SDL2 至 2.32.10 universal，修复新版 macOS 的窗口事件问题。
 - 将 managed Wine 从旧版 XOM 5.3.1 迁移至 Wine 11，并将 DXMT 升级至匹配的 v0.72；已在实际游戏启动中验证中文输入法可用。
 - 将 Dalamud、运行时信息和资产的下载切换到 Soil 静态分发；移除上游游戏版本门槛，保留下载完整性校验。
-- 接入 DCTravel 本地 RPC 生命周期，供兼容的 DCTraveler 插件在游戏启动期间使用。
+- 移除超域旅行的本地 RPC。登录时仍需选择角色所在的大区，用于补丁查询和游戏连接。
 - 随附的 Wine 增加 `FlashWindowEx` 到 macOS Dock attention 的映射：Dalamud 等 Windows 程序请求任务栏闪烁时，Dock 会请求提醒；停止闪烁会取消提醒。
 
 完整的技术细节、构建命令、发布流程和已知问题见 [MACOS.md](MACOS.md)。
@@ -43,7 +43,7 @@ cd XIVLauncher.Core/src/XIVLauncher.Core
 dotnet publish -r osx-arm64 --self-contained -c Release -o ./dist/osx-arm64
 ```
 
-`lib/FFXIVQuickLauncher` 子模块固定在本组织维护的 `mac` 分支；其中包含 Dalamud/资产分发与 DCTravel 的配套修改。
+`lib/FFXIVQuickLauncher` 子模块固定在本组织维护的 `mac` 分支，其中包含 Soil 分发和补丁器的配套修改。
 
 ## 免责声明
 
