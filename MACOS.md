@@ -18,7 +18,8 @@
 
 | 文件 | 改动 |
 |---|---|
-| `Util/ServerAddress.cs` | 新增 Soil 静态分发地址常量（Dalamud、资产、runtimeInfo） |
+| `Util/ServerAddress.cs` | Soil 静态分发地址（Dalamud、资产）；.NET 运行时与上游 `RuntimeInfos.RUNTIME_VERSION` 同步为 `10.0.1`，移除旧 `runtimeInfo` 请求 |
+| `Dalamud/DalamudSettings.cs` | 将旧 `gh.atmoomen.top` 插件主库迁移至 `https://plugins.atmoomen.top/pluginmaster.json`；迁移前备份配置，保留自定义主库 |
 | `Dalamud/DalamudUpdater.cs` | Dalamud 更新源从 OtterCorp aonyx API 换成 Soil 静态分发：`RELEASE` 版本号 → `{版本}/latest.7z` → `hashes.json` MD5 校验。删除 StgCode 校验、beta track 逻辑、运行时哈希端点（Soil 无对应物，退化为版本号+目录存在性判断） |
 | `Dalamud/DalamudLauncher.cs` | 删除 `SupportedGameVer` 游戏版本强校验（`ReCheckVersion` 只查更新器状态）、`CanRunDalamud` 的联网检查、`REMOTE_BASE` 常量 |
 | `Dalamud/AssetManager.cs` | Dalamud 资产（UIRes、字体等）换源到 Soil：`assets/RELEASE` + `assets/{版本}/assetCN.json` 清单 + `files/` 下载。注意清单内嵌版本号滞后，以 RELEASE 文本为准 |
@@ -49,6 +50,16 @@ dotnet publish -r osx-arm64 --sc -c Release -o ./dist/osx-arm64
 ```
 
 `osx-arm64` 为当前日常构建（原生运行）；`osx-x64` 亦可编译（经 Rosetta）。
+
+日常入口为仓库根目录的 `Launch.command`，固定运行 `src/XIVLauncher.Core/dist/osx-arm64/XIVLauncher.Core`。源码提交和推送后，需要重新执行以上 publish 命令才能更新本地产物。
+
+### 补丁服务器故障时临时启动
+
+本地客户端版本与游戏服务器匹配时，可设置 `XL_SKIP_GAME_UPDATE_CHECK=1`，临时跳过国服补丁检查，继续正常账号登录。该开关只影响游戏启动，修复和仅检查更新仍会访问补丁服务器。
+
+`Launch-Without-Patch-Check.command` 与 `Launch.command` 使用同一份 `dist/osx-arm64` 产物，并为该次进程设置跳过检查的开关。先关闭现有启动器，再双击该文件启动；使用 `Launch.command` 可恢复正常检查。
+
+日志中的 `[TemporaryPatchBypass]` 表示本次进程跳过了补丁检查。该方式不能补齐缺失更新，也不能让旧版客户端兼容新版服务器。
 
 ## GitHub Release（Apple Silicon）
 

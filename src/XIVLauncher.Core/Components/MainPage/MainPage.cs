@@ -377,6 +377,11 @@ public class MainPage : Page
         return await TryProcessLoginResult(loginResult, false, action).ConfigureAwait(false);
     }
 
+    private static bool ShouldSkipGameUpdateCheck(LoginAction action) =>
+        Environment.GetEnvironmentVariable("XL_SKIP_GAME_UPDATE_CHECK") == "1" &&
+        action is LoginAction.Game or LoginAction.GameNoDalamud or LoginAction.GameNoPlugins
+            or LoginAction.GameNoThirdparty or LoginAction.ForceQR;
+
     private async Task<Launcher.LoginResult> TryLoginToGame(LoginType type, LoginType fallbackLoginType, string username, string secret, bool autoLogin, LoginAction action)
     {
         try
@@ -388,9 +393,17 @@ public class MainPage : Page
             }
             var enableUidCache = App.Settings.IsUidCacheEnabled ?? false;
             var gamePath = App.Settings.GamePath!;
-            var checkResult = await App.Launcher.CheckGameUpdate(Area, gamePath, action == LoginAction.Repair);
-            if (checkResult.State == Launcher.LoginState.NeedsPatchGame || action == LoginAction.Repair)
-                return checkResult;
+            if (ShouldSkipGameUpdateCheck(action))
+            {
+                Log.Warning("[TemporaryPatchBypass] Skipping game update check for this launcher process. Local game version: {GameVersion}",
+                            Repository.Ffxiv.GetVer(gamePath));
+            }
+            else
+            {
+                var checkResult = await App.Launcher.CheckGameUpdate(Area, gamePath, action == LoginAction.Repair);
+                if (checkResult.State == Launcher.LoginState.NeedsPatchGame || action == LoginAction.Repair)
+                    return checkResult;
+            }
             
             if (type == LoginType.AutoLoginSession)
             {
